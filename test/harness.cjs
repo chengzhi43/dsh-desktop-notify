@@ -5,8 +5,8 @@
  * DSH — and asserts the behaviours the plugin promises: announce a finished
  * turn, announce a new pending choice once, stay silent for subagent rows, open
  * the conversation on click, badge the app icon while the window is away, and
- * drop that badge when the user comes back. Also covers the conversation-list
- * fallback.
+ * drop that badge when the user comes back. The status read also models DSH
+ * 0.3's injection rule for the uiSession.sessionStatus sub-service.
  *
  * Exit code 0 means every assertion passed; CI runs it on Linux.
  */
@@ -79,10 +79,9 @@ function createView({ badging = true } = {}) {
   return view
 }
 
-function mount({ withStatus, badging = true }) {
+function mount({ badging = true } = {}) {
   shown = []
   const statusListeners = new Set()
-  const listListeners = new Set()
   let statusSnapshot = new Map()
   const rows = {
     s1: { id: 's1', displayTitle: 'Fix the login bug', running: false },
@@ -93,7 +92,6 @@ function mount({ withStatus, badging = true }) {
     sessions: {
       list: {
         getSnapshot: () => ({ ids: Object.keys(rows), byId: rows, phase: 'ready', projectionsBySession: {} }),
-        subscribe: (listener) => { listListeners.add(listener); return () => listListeners.delete(listener) },
       },
     },
     uiWorkspace: { openSession: (id) => { opened.push(id) } },
@@ -102,13 +100,18 @@ function mount({ withStatus, badging = true }) {
       bind: () => (key) => ({ complete: 'finished', choice: 'waiting for your choice' })[key],
     },
   }
-  if (withStatus) {
-    services.uiSession = {
-      sessionStatus: {
+  let plugin
+  services.uiSession = {
+    get sessionStatus() {
+      // Cordis only admits this dotted service read when both names were declared.
+      if (!plugin.inject.includes('uiSession') || !plugin.inject.includes('uiSession.sessionStatus')) {
+        throw new Error('cannot get property "uiSession.sessionStatus" without inject')
+      }
+      return {
         getSnapshot: () => statusSnapshot,
         subscribe: (listener) => { statusListeners.add(listener); return () => statusListeners.delete(listener) },
-      },
-    }
+      }
+    },
   }
 
   const effects = []
@@ -125,10 +128,10 @@ function mount({ withStatus, badging = true }) {
     view.navigator,
     NotificationStub,
   )
-  const plugin = view.registry[ID]({})
+  plugin = view.registry[ID]({})
   plugin.apply(ctx)
   assert.ok(view.registry[ID], 'client bundle registers its factory')
-  assert.deepEqual(plugin.inject, ['sessions', 'uiWorkspace', 'locale'])
+  assert.deepEqual(plugin.inject, ['sessions', 'uiWorkspace', 'locale', 'uiSession', 'uiSession.sessionStatus'])
 
   return {
     rows,
@@ -138,19 +141,18 @@ function mount({ withStatus, badging = true }) {
       statusSnapshot = new Map(entries)
       for (const listener of [...statusListeners]) listener()
     },
-    publishList: () => { for (const listener of [...listListeners]) listener() },
     teardown: () => {
       for (const effect of effects) if (typeof effect.dispose === 'function') effect.dispose()
     },
-    listeners: () => statusListeners.size + listListeners.size + view.listenerCount(),
+    listeners: () => statusListeners.size + view.listenerCount(),
   }
 }
 
 const bodies = () => shown.map(notification => notification.options.body)
 const labels = () => shown.map(notification => notification.options.body.split(' · ')[1])
 
-// ---------- preferred status source ----------
-const run = mount({ withStatus: true })
+// ---------- injected unified status source ----------
+const run = mount()
 assert.deepEqual(run.effects.map(effect => effect.label), [
   'desktop-notify: dictionaries',
   'desktop-notify: app-icon badge',
@@ -217,30 +219,8 @@ assert.equal(run.listeners(), 0, 'dispose removes every subscription')
 
 console.log('status source: ok', JSON.stringify(bodies()), 'labels:', JSON.stringify(labels()), 'badge:', JSON.stringify(run.view.badgeCalls))
 
-// ---------- conversation-list fallback ----------
-const fallback = mount({ withStatus: false })
-assert.deepEqual(fallback.effects.map(effect => effect.label), [
-  'desktop-notify: dictionaries',
-  'desktop-notify: app-icon badge',
-  'desktop-notify: conversation list',
-])
-fallback.rows.s1.running = true
-fallback.publishList()
-fallback.rows.s1.running = false
-fallback.publishList()
-assert.deepEqual(bodies(), ['Fix the login bug · finished'])
-fallback.rows.s2.running = true
-fallback.publishList()
-fallback.rows.s2.running = false
-fallback.publishList()
-assert.equal(shown.length, 2, 'the fallback announces every completion')
-fallback.teardown()
-assert.equal(fallback.listeners(), 0)
-
-console.log('fallback source: ok', JSON.stringify(bodies()))
-
 // ---------- no Badging API ----------
-const plain = mount({ withStatus: true, badging: false })
+const plain = mount({ badging: false })
 plain.view.away()
 plain.publishStatus([['s1', { running: true }], ['s2', { running: false }], ['s3', { running: true }]])
 plain.publishStatus([['s1', { running: false }], ['s2', { running: false }], ['s3', { running: true }]])

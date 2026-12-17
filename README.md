@@ -95,7 +95,6 @@ DSH client (open page)
         click                      uiWorkspace.openSession(sessionId)
       navigator.setAppBadge(n)     n conversations unseen while the window is away
         focus / visibilitychange   navigator.clearAppBadge()
-  fallback: sessions.list          running state only, completions still announced
 ```
 
 The plugin keeps a small map in memory and compares each snapshot with the previous one. A `running` value that changes from true to false indicates a finished turn; a new pending-interaction key indicates that the application expects an answer. No state is persisted, and unloading the bundle removes the subscription.
@@ -104,7 +103,7 @@ The state it reads is the one the application already publishes, the same source
 
 ## Requirements and limits
 
-- DeepSeek Harness desktop 0.2.2-rc.3 or newer. That is the release this plugin was developed and verified on, and the bundled runtime reports the same version. Earlier builds have not been tested; a build without `uiSession.sessionStatus` falls back to the conversation list and then reports completions only, without the waiting state.
+- DeepSeek Harness desktop `0.3.0-rc.3` through `0.3.x` (`engines.dsh: ^0.3.0-rc.3`), verified on `0.3.0-rc.3`. The plugin declares both `uiSession` and its `uiSession.sessionStatus` sub-service as required Client dependencies; DSH 0.2.x is outside this release's declared range.
 - Notifications originate from the open page. When the window is closed or the application quits, no notification is delivered, although the session continues to run on the host.
 - There is no sound setting, no per-conversation mute, and no quiet hours. A pending request notifies once, and repeated publication of the same state stays silent.
 - On Linux, delivery depends on the desktop notification service and on whether it reports clicks back to Electron.
@@ -123,7 +122,7 @@ node --check client.js
 node test/harness.cjs
 ```
 
-The harness replaces the client services with stubs, so it runs without a DOM, Electron, or DSH. It covers completion, pending choice, duplicate suppression, subagent exclusion, click navigation, badge counting and clearing, teardown, and both degraded paths. CI runs the same commands on Linux and validates the index file; see [.github/workflows/checks.yml](./.github/workflows/checks.yml).
+The harness replaces the client services with stubs, so it runs without a DOM, Electron, or DSH. It covers completion, pending choice, duplicate suppression, subagent exclusion, click navigation, badge counting and clearing, teardown, a Client without the Badging API, and DSH 0.3's requirement to declare the `uiSession.sessionStatus` read in `inject`. CI runs the same commands on Linux and validates the index file; see [.github/workflows/checks.yml](./.github/workflows/checks.yml).
 
 ## Contributing
 

@@ -216,7 +216,10 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['sessions', 'uiWorkspace', 'locale'],
+      // DSH 0.3 exposes the unified status table as the uiSession.sessionStatus
+      // sub-service. The context proxy rejects that read unless both the parent
+      // service and the dotted sub-service are declared here.
+      inject: ['sessions', 'uiWorkspace', 'locale', 'uiSession', 'uiSession.sessionStatus'],
       /**
        * Watch conversation status for the lifetime of the plugin.
        * @param ctx - browser plugin context.
@@ -278,46 +281,28 @@ window.__ModuleLoader__.load({
           primed = true
         }
 
-        const uiSession = ctx.get('uiSession')
-        const status = uiSession?.sessionStatus
-        if (status !== undefined && typeof status.subscribe === 'function') {
-          // Preferred source: the app's unified status also carries the pending
-          // interaction, so choices are announced too.
-          const inspect = () => {
-            let snapshot
-            try {
-              snapshot = status.getSnapshot()
-            } catch (_error) {
-              return
-            }
-            const entries = []
-            for (const [sessionId, value] of snapshot) {
-              entries.push([sessionId, { running: value?.running === true, interactionKey: value?.pendingInteraction?.key }])
-            }
-            diff(entries)
-          }
-          ctx.effect(() => status.subscribe(inspect), 'desktop-notify: conversation status')
-          inspect()
+        const status = ctx.get('uiSession')?.sessionStatus
+        if (status === undefined || typeof status.subscribe !== 'function') {
+          warnOnce(ctx, 'status', 'the conversation status table is unavailable in this Client')
           return
         }
-
-        // Fallback for a Host whose status field is unavailable: the conversation
-        // list still reports running state, so completions keep working.
-        const inspectList = () => {
+        // The app's unified status carries both running state and the pending
+        // interaction, so completions and choices come from the same snapshot.
+        const inspect = () => {
           let snapshot
           try {
-            snapshot = sessions.list.getSnapshot()
+            snapshot = status.getSnapshot()
           } catch (_error) {
             return
           }
           const entries = []
-          for (const [sessionId, row] of Object.entries(snapshot.byId)) {
-            entries.push([sessionId, { running: row?.running === true, interactionKey: undefined }])
+          for (const [sessionId, value] of snapshot) {
+            entries.push([sessionId, { running: value?.running === true, interactionKey: value?.pendingInteraction?.key }])
           }
           diff(entries)
         }
-        ctx.effect(() => sessions.list.subscribe(inspectList), 'desktop-notify: conversation list')
-        inspectList()
+        ctx.effect(() => status.subscribe(inspect), 'desktop-notify: conversation status')
+        inspect()
       },
     }
   },

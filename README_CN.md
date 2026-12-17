@@ -95,7 +95,6 @@ DSH client (open page)
         click                      uiWorkspace.openSession(sessionId)
       navigator.setAppBadge(n)     窗口在后台时，累计未点开的会话数
         focus / visibilitychange   navigator.clearAppBadge()
-  fallback: sessions.list          running state only, completions still announced
 ```
 
 插件在内存中维护一张小型状态表，每次快照与上一次比较：`running` 由 true 变为 false 表示回合结束；出现新的待处理交互标识表示应用在等待回答。状态不落盘，卸载插件时订阅一并释放。
@@ -104,7 +103,7 @@ DSH client (open page)
 
 ## 版本要求与限制
 
-- 需要 DeepSeek Harness 桌面端 0.2.2-rc.3 或更高版本。该版本是插件的开发与验证版本，其内置运行时版本相同。更低版本未经验证；若某版本缺少 `uiSession.sessionStatus`，插件会退回会话列表，此时只能提醒回合结束，无法提醒等待状态。
+- 需要 DeepSeek Harness 桌面端 `0.3.0-rc.3` 至 `0.3.x`（`engines.dsh: ^0.3.0-rc.3`），已在 `0.3.0-rc.3` 上验证。插件把 `uiSession` 及其子服务 `uiSession.sessionStatus` 都声明为必需的客户端依赖；DSH 0.2.x 不在本次声明的版本范围内。
 - 通知由已打开的页面发出。窗口关闭或应用退出后不再发送通知，但会话仍在主机侧继续运行。
 - 没有提示音设置、单会话静音和免打扰时段。同一等待状态通知一次，重复发布保持静默。
 - 在 Linux 上，通知能否送达取决于桌面通知服务，也取决于该服务是否把点击事件回传给 Electron。
@@ -122,7 +121,7 @@ node --check client.js
 node test/harness.cjs
 ```
 
-测试用桩实现替代客户端服务，因此不需要 DOM、Electron 或 DSH 本体。覆盖范围包括回合结束提醒、等待提醒、重复抑制、子智能体排除、点击跳转、角标计数与清除、卸载清理，以及两条降级路径。CI 在 Linux 上执行同样的命令，并校验索引文件，配置见 [.github/workflows/checks.yml](./.github/workflows/checks.yml)。
+测试用桩实现替代客户端服务，因此不需要 DOM、Electron 或 DSH 本体。覆盖范围包括回合结束提醒、等待提醒、重复抑制、子智能体排除、点击跳转、角标计数与清除、卸载清理、缺少 Badging API 的客户端，以及 DSH 0.3 要求的 `uiSession.sessionStatus` 注入声明检查。CI 在 Linux 上执行同样的命令，并校验索引文件，配置见 [.github/workflows/checks.yml](./.github/workflows/checks.yml)。
 
 ## 参与贡献
 

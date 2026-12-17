@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0 (2026-12-17)
+
+- Restore compatibility with DeepSeek Harness desktop `0.3.0-rc.3`. DSH 0.3 publishes the unified
+  conversation status as the `uiSession.sessionStatus` sub-service, and its Cordis context rejects reading
+  that property unless both `uiSession` and `uiSession.sessionStatus` are declared in the Client plugin's
+  `inject` list. The old three-entry list therefore aborted plugin activation.
+- Declare the `@deepseek-ai/dsh-client-ui-session-status` package edge and `engines.dsh: ^0.3.0-rc.3`.
+  The obsolete conversation-list fallback is removed because the unified status table is a required part
+  of current Desktop and Web compositions.
+- Extend the headless harness with the dotted-service injection guard, and verify activation and teardown
+  against DSH 0.3's Cordis runtime.
+
 ## 1.1.0 (2026-11-23)
 
 - The market copy is rewritten in both languages: it now names the exact moments that trigger a notification, the
