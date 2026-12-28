@@ -6,7 +6,7 @@
  * turn, announce a new pending choice once, stay silent for subagent rows, open
  * the conversation on click, badge the app icon while the window is away, and
  * drop that badge when the user comes back. The status read also models DSH
- * 0.3's injection rule for the uiSession.sessionStatus sub-service.
+ * 0.4's injection rule for the uiSession:sessionStatus sub-service.
  *
  * Exit code 0 means every assertion passed; CI runs it on Linux.
  */
@@ -103,8 +103,9 @@ function mount({ badging = true } = {}) {
   let plugin
   services.uiSession = {
     get sessionStatus() {
-      // Cordis only admits this dotted service read when both names were declared.
-      if (!plugin.inject.includes('uiSession') || !plugin.inject.includes('uiSession.sessionStatus')) {
+      // DSH 0.4 admits this property read only when both the parent and the
+      // colon-separated associated service key were declared.
+      if (!plugin.inject.includes('uiSession') || !plugin.inject.includes('uiSession:sessionStatus')) {
         throw new Error('cannot get property "uiSession.sessionStatus" without inject')
       }
       return {
@@ -131,7 +132,7 @@ function mount({ badging = true } = {}) {
   plugin = view.registry[ID]({})
   plugin.apply(ctx)
   assert.ok(view.registry[ID], 'client bundle registers its factory')
-  assert.deepEqual(plugin.inject, ['sessions', 'uiWorkspace', 'locale', 'uiSession', 'uiSession.sessionStatus'])
+  assert.deepEqual(plugin.inject, ['sessions', 'uiWorkspace', 'locale', 'uiSession', 'uiSession:sessionStatus'])
 
   return {
     rows,

@@ -1,4 +1,4 @@
-<!-- README_SYNC: source=working-tree; updated=2026-11-18 -->
+<!-- README_SYNC: source=working-tree; updated=2026-12-28 -->
 
 <p align="center">
   简体中文 · <a href="./README.md">English</a>
@@ -103,7 +103,7 @@ DSH client (open page)
 
 ## 版本要求与限制
 
-- 需要 DeepSeek Harness 桌面端 `0.3.0-rc.3` 至 `0.3.x`（`engines.dsh: ^0.3.0-rc.3`），已在 `0.3.0-rc.3` 上验证。插件把 `uiSession` 及其子服务 `uiSession.sessionStatus` 都声明为必需的客户端依赖；DSH 0.2.x 不在本次声明的版本范围内。
+- 需要 DeepSeek Harness 桌面端 `0.4.0-rc.1` 至 `0.4.x`（`engines.dsh: ^0.4.0-rc.1`），已在 `0.4.0-rc.1` 上验证。插件把 `uiSession` 及其子服务 `uiSession:sessionStatus` 都声明为必需的客户端依赖（通过 `ctx.uiSession.sessionStatus` 读取）；DSH 0.2.x 与 0.3.x 不在本次声明的版本范围内。
 - 通知由已打开的页面发出。窗口关闭或应用退出后不再发送通知，但会话仍在主机侧继续运行。
 - 没有提示音设置、单会话静音和免打扰时段。同一等待状态通知一次，重复发布保持静默。
 - 在 Linux 上，通知能否送达取决于桌面通知服务，也取决于该服务是否把点击事件回传给 Electron。
@@ -121,7 +121,7 @@ node --check client.js
 node test/harness.cjs
 ```
 
-测试用桩实现替代客户端服务，因此不需要 DOM、Electron 或 DSH 本体。覆盖范围包括回合结束提醒、等待提醒、重复抑制、子智能体排除、点击跳转、角标计数与清除、卸载清理、缺少 Badging API 的客户端，以及 DSH 0.3 要求的 `uiSession.sessionStatus` 注入声明检查。CI 在 Linux 上执行同样的命令，并校验索引文件，配置见 [.github/workflows/checks.yml](./.github/workflows/checks.yml)。
+测试用桩实现替代客户端服务，因此不需要 DOM、Electron 或 DSH 本体。覆盖范围包括回合结束提醒、等待提醒、重复抑制、子智能体排除、点击跳转、角标计数与清除、卸载清理、缺少 Badging API 的客户端，以及 DSH 0.4 要求的 `uiSession:sessionStatus` 注入声明检查。CI 在 Linux 上执行同样的命令，并校验索引文件，配置见 [.github/workflows/checks.yml](./.github/workflows/checks.yml)。
 
 ## 参与贡献
 

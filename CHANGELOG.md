@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.1 (2026-12-28)
+
+- Restore compatibility with DeepSeek Harness desktop `0.4.0-rc.1`. Cordis associated service keys
+  now use `:` instead of `.`, so the Client plugin declares `uiSession:sessionStatus` rather than the
+  deprecated `uiSession.sessionStatus` spelling. The property read stays `ctx.uiSession.sessionStatus`.
+- Raise `engines.dsh` to `^0.4.0-rc.1` and update the headless harness to enforce the colon form of
+  the sub-service injection guard.
+
 ## 1.2.0 (2026-12-17)
 
 - Restore compatibility with DeepSeek Harness desktop `0.3.0-rc.3`. DSH 0.3 publishes the unified

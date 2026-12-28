@@ -216,10 +216,11 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      // DSH 0.3 exposes the unified status table as the uiSession.sessionStatus
-      // sub-service. The context proxy rejects that read unless both the parent
-      // service and the dotted sub-service are declared here.
-      inject: ['sessions', 'uiWorkspace', 'locale', 'uiSession', 'uiSession.sessionStatus'],
+      // DSH 0.4 exposes the unified status table as the uiSession:sessionStatus
+      // sub-service. Cordis associated service keys use ':' (the dotted spelling
+      // is deprecated), while the property read stays ctx.uiSession.sessionStatus.
+      // Both the parent and the sub-service must be declared here.
+      inject: ['sessions', 'uiWorkspace', 'locale', 'uiSession', 'uiSession:sessionStatus'],
       /**
        * Watch conversation status for the lifetime of the plugin.
        * @param ctx - browser plugin context.

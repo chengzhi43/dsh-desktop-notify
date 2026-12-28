@@ -1,4 +1,4 @@
-<!-- README_SYNC: source=working-tree; updated=2026-11-18 -->
+<!-- README_SYNC: source=working-tree; updated=2026-12-28 -->
 
 <p align="center">
   <a href="./README_CN.md">简体中文</a> · English
@@ -103,7 +103,7 @@ The state it reads is the one the application already publishes, the same source
 
 ## Requirements and limits
 
-- DeepSeek Harness desktop `0.3.0-rc.3` through `0.3.x` (`engines.dsh: ^0.3.0-rc.3`), verified on `0.3.0-rc.3`. The plugin declares both `uiSession` and its `uiSession.sessionStatus` sub-service as required Client dependencies; DSH 0.2.x is outside this release's declared range.
+- DeepSeek Harness desktop `0.4.0-rc.1` through `0.4.x` (`engines.dsh: ^0.4.0-rc.1`), verified on `0.4.0-rc.1`. The plugin declares both `uiSession` and its `uiSession:sessionStatus` sub-service as required Client dependencies (read through `ctx.uiSession.sessionStatus`); DSH 0.2.x and 0.3.x are outside this release's declared range.
 - Notifications originate from the open page. When the window is closed or the application quits, no notification is delivered, although the session continues to run on the host.
 - There is no sound setting, no per-conversation mute, and no quiet hours. A pending request notifies once, and repeated publication of the same state stays silent.
 - On Linux, delivery depends on the desktop notification service and on whether it reports clicks back to Electron.
@@ -122,7 +122,7 @@ node --check client.js
 node test/harness.cjs
 ```
 
-The harness replaces the client services with stubs, so it runs without a DOM, Electron, or DSH. It covers completion, pending choice, duplicate suppression, subagent exclusion, click navigation, badge counting and clearing, teardown, a Client without the Badging API, and DSH 0.3's requirement to declare the `uiSession.sessionStatus` read in `inject`. CI runs the same commands on Linux and validates the index file; see [.github/workflows/checks.yml](./.github/workflows/checks.yml).
+The harness replaces the client services with stubs, so it runs without a DOM, Electron, or DSH. It covers completion, pending choice, duplicate suppression, subagent exclusion, click navigation, badge counting and clearing, teardown, a Client without the Badging API, and DSH 0.4's requirement to declare the `uiSession:sessionStatus` read in `inject`. CI runs the same commands on Linux and validates the index file; see [.github/workflows/checks.yml](./.github/workflows/checks.yml).
 
 ## Contributing
 
