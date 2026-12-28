@@ -69,7 +69,7 @@ Two methods are available. Either one produces the same plugin directory.
 https://raw.githubusercontent.com/chengzhi43/dsh-desktop-notify/main/index.json
 ```
 
-3. The list now contains `dsh-desktop-notify`. Choose Install. Every entry pins a commit, so the installed files match the listed version.
+3. The list now contains `@rose43/dsh-desktop-notify`. Choose Install. Every entry pins a commit, so the installed files match the listed version.
 4. Allow notifications in the system settings, as described below.
 
 The index file can be inspected directly at [index.json](https://raw.githubusercontent.com/chengzhi43/dsh-desktop-notify/main/index.json).
@@ -90,7 +90,7 @@ Platform verification, including the open Windows toast question, is recorded in
 ```text
 DSH client (open page)
   uiSession.sessionStatus          running + highest-precedence pending interaction
-    dsh-desktop-notify             diff one snapshot against the previous one
+    @rose43/dsh-desktop-notify     diff one snapshot against the previous one
       Notification                 "<title> · finished" / "<title> · waiting for your choice"
         click                      uiWorkspace.openSession(sessionId)
       navigator.setAppBadge(n)     n conversations unseen while the window is away

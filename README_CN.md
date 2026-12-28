@@ -69,7 +69,7 @@
 https://raw.githubusercontent.com/chengzhi43/dsh-desktop-notify/main/index.json
 ```
 
-3. 列表中出现 `dsh-desktop-notify`，选择安装。索引中的每个条目都固定到具体 commit，因此安装内容与列表中的版本一致。
+3. 列表中出现 `@rose43/dsh-desktop-notify`，选择安装。索引中的每个条目都固定到具体 commit，因此安装内容与列表中的版本一致。
 4. 按下方说明允许系统通知。
 
 索引文件可在 [index.json](https://raw.githubusercontent.com/chengzhi43/dsh-desktop-notify/main/index.json) 直接查看。
@@ -90,7 +90,7 @@ https://raw.githubusercontent.com/chengzhi43/dsh-desktop-notify/main/index.json
 ```text
 DSH client (open page)
   uiSession.sessionStatus          running + highest-precedence pending interaction
-    dsh-desktop-notify             diff one snapshot against the previous one
+    @rose43/dsh-desktop-notify     diff one snapshot against the previous one
       Notification                 "<title> · finished" / "<title> · waiting for your choice"
         click                      uiWorkspace.openSession(sessionId)
       navigator.setAppBadge(n)     窗口在后台时，累计未点开的会话数

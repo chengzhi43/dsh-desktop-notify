@@ -12,7 +12,7 @@
  * browser-served Web GUI.
  */
 window.__ModuleLoader__.load({
-  id: 'dsh-desktop-notify',
+  id: '@rose43/dsh-desktop-notify',
   factory(require) {
     /** Locale namespace owned by this plugin. */
     const NS = 'desktopNotify'

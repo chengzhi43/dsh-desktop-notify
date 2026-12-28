@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.2 (2026-12-28)
+
+- Publish under the `@rose43` npm scope as `@rose43/dsh-desktop-notify`. The unscoped
+  `dsh-desktop-notify` name belongs to a different npm publisher, so the package name, the Client module id,
+  the Cordis bundle module name, and the plugin index now use the scoped name. The plugin row id stays
+  `dsh-desktop-notify`, and the DSH `0.4.0-rc.1` compatibility from 1.2.1 is unchanged.
+
 ## 1.2.1 (2026-12-28)
 
 - Restore compatibility with DeepSeek Harness desktop `0.4.0-rc.1`. Cordis associated service keys

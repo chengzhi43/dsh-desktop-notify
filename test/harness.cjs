@@ -15,7 +15,7 @@ const path = require('node:path')
 const assert = require('node:assert/strict')
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'client.js'), 'utf8')
-const ID = 'dsh-desktop-notify'
+const ID = '@rose43/dsh-desktop-notify'
 
 let shown = []
 const opened = []
